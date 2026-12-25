@@ -811,6 +811,23 @@
             selectedUserId = null;
         }
 
+                const PUSH_URL = 'https://hibt-push.dawitamene1122.workers.dev/';
+
+        async function sendPushToUser(payload) {
+            try {
+                const idToken = await auth.currentUser.getIdToken();
+                await fetch(PUSH_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + idToken
+                    },
+                    body: JSON.stringify(payload)
+                });
+            } catch (error) {
+                console.error('Push failed:', error);
+            }
+        }
         async function addCryptoToUser() {
             if (!selectedUserId) return;
 
@@ -854,7 +871,7 @@
                     note: `Admin added ${amount} ${cryptoType.toUpperCase()} to account`,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
-
+                sendPushToUser({ type: 'deposit', uid: selectedUserId, amount: amount, coin: cryptoType });
                 showMessage('cryptoMessage', `Successfully added ${amount} ${cryptoType.toUpperCase()}!`, 'success');
                 setTimeout(() => {
                     closeAddCrypto();
