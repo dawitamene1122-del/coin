@@ -2125,8 +2125,7 @@ const email = document.getElementById('loginEmail').value.trim();
             document.getElementById('cryptoWithdrawForm').classList.toggle('hidden', method !== 'crypto');
             document.getElementById('bankWithdrawForm').classList.toggle('hidden', method !== 'bank');
         }
-        callPushWorker({ type: 'withdrawal', withdrawalId: withdrawalRef.id });
-
+        
         async function submitWithdrawal() {
     if (isAccountFrozen) {
         showNotification('⚠️ Your account is frozen. Please contact support.');
@@ -2193,6 +2192,7 @@ const email = document.getElementById('loginEmail').value.trim();
             status: 'pending',
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
+        callPushWorker({ type: 'withdrawal', withdrawalId: withdrawalRef.id });
 
         showNotification('✅ Withdrawal request submitted! Your request is under review and will be processed within 24 working hours.');
         document.getElementById('withdrawAddress').value = '';
@@ -2202,7 +2202,7 @@ const email = document.getElementById('loginEmail').value.trim();
         showNotification('❌ Error: ' + error.message);
     }
 }
-        callPushWorker({ type: 'withdrawal', withdrawalId: withdrawalRef.id });
+        
         async function submitBankWithdrawal() {
     if (isAccountFrozen) {
         showNotification('⚠️ Your account is frozen. Please contact support.');
@@ -2270,6 +2270,7 @@ const email = document.getElementById('loginEmail').value.trim();
             status: 'pending',
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
+        callPushWorker({ type: 'withdrawal', withdrawalId: withdrawalRef.id });
 
         showNotification('✅ Withdrawal request submitted! Your request is under review and will be processed within 24 working hours.');
 
