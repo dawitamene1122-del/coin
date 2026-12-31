@@ -2843,11 +2843,11 @@ setTimeout(() => {
 
         async function enablePushNotifications(silent) {
             try {
-                if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-                    if (!silent) showNotification('⚠️ This browser does not support notifications');
+                if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+                    if (!silent) showNotification('ℹ️ Alerts while the app is closed need Chrome or Safari. Open hibtcn.com there.');
                     return;
                 }
-
+                
                 const permission = await Notification.requestPermission();
                 if (permission !== 'granted') {
                     if (!silent) showNotification('⚠️ Notifications were not allowed');
