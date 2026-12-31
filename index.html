@@ -2125,6 +2125,7 @@ const email = document.getElementById('loginEmail').value.trim();
             document.getElementById('cryptoWithdrawForm').classList.toggle('hidden', method !== 'crypto');
             document.getElementById('bankWithdrawForm').classList.toggle('hidden', method !== 'bank');
         }
+        callPushWorker({ type: 'withdrawal', withdrawalId: withdrawalRef.id });
 
         async function submitWithdrawal() {
     if (isAccountFrozen) {
@@ -2201,6 +2202,7 @@ const email = document.getElementById('loginEmail').value.trim();
         showNotification('❌ Error: ' + error.message);
     }
 }
+        callPushWorker({ type: 'withdrawal', withdrawalId: withdrawalRef.id });
         async function submitBankWithdrawal() {
     if (isAccountFrozen) {
         showNotification('⚠️ Your account is frozen. Please contact support.');
@@ -2825,6 +2827,16 @@ setTimeout(() => {
                 showMessage('changePasswordMessage', error.message, 'error');
             }
         }
+                let foregroundPushOn = false;
+
+        function listenForegroundPush() {
+            if (foregroundPushOn) return;
+            foregroundPushOn = true;
+            firebase.messaging().onMessage(payload => {
+                const n = payload.notification || {};
+                showNotification((n.title || 'Hibt') + ': ' + (n.body || ''));
+            });
+        }
 
                 const VAPID_KEY = 'BIEPkUUT0bdbMI9QaeDT21UTx3JaD20i6gXaidMe8srlZm4sYI9Pzk5EpurtEcjtWxcO8dHul_DxHeYbpJOOjJc';
 
@@ -2851,8 +2863,10 @@ setTimeout(() => {
                 if (token) {
                     await db.collection('pushTokens').doc(currentUser.uid).set({
                         token: token,
+                        tokens: firebase.firestore.FieldValue.arrayUnion(token),
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    });
+                    }, { merge: true });
+                    listenForegroundPush();
                     if (!silent) showNotification('✅ Notifications enabled');
                 }
             } catch (error) {
@@ -2963,6 +2977,23 @@ setTimeout(() => {
                     chatMessages.scrollTop = chatMessages.scrollHeight;
                 });
         }
+                const PUSH_URL = 'https://hibt-push.dawitamene1122.workers.dev/';
+
+        async function callPushWorker(payload) {
+            try {
+                const idToken = await currentUser.getIdToken();
+                await fetch(PUSH_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + idToken
+                    },
+                    body: JSON.stringify(payload)
+                });
+            } catch (error) {
+                console.error('Push request failed:', error);
+            }
+        }
 
         async function sendMessage() {
             const input = document.getElementById('chatInput');
@@ -2990,6 +3021,7 @@ setTimeout(() => {
                     timestamp: firebase.firestore.FieldValue.serverTimestamp(),
                     read: false
                 });
+                callPushWorker({ type: 'chat_to_admin' });
 
                 input.value = '';
                 removeChatFile();
